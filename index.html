@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kho công thức bánh</title>
+<meta name="claude:search" content="Cơ sở dữ liệu công thức làm bánh. Dán chữ hoặc chụp ảnh công thức để tự tách thành các ô, sửa nguyên liệu trong bảng có Baker's %, lưu, tìm, nhân bản và xuất JSON cho website. Giao diện ấm, danh sách bên trái, biểu mẫu bên phải. Recipe database, recipe manager, recipe CMS.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#FBF8F3,#1B1612);--card:light-dark(#fff,#241E19);--soft:light-dark(#F3ECE2,#2E2620);--line:light-dark(#DDD2C3,#4A3E35);
+--ink:light-dark(#2B211A,#F3EBDD);--mut:light-dark(#6E6157,#B9AB9B);--acc:light-dark(#B4532A,#E0875C);--on:light-dark(#fff,#1B1612);
+--tint:light-dark(#F6E9E1,#3A2A21);--deep:light-dark(#8E3F1F,#F0A27C);--butter:light-dark(#F7DFA4,#5A4520);--bad:light-dark(#B3261E,#F2B8B5)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Be Vietnam Pro",system-ui,"Segoe UI",Roboto,sans-serif;overflow-x:clip}
+h1,h2{margin:0;line-height:1.2}h1{font-size:22px}h2{font-size:18px}p{margin:0}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--acc);outline-offset:1px}
+input:not([type=checkbox]),select,textarea{width:100%;min-height:44px;padding:9px 12px;border:1px solid var(--line);border-radius:10px;background:var(--card)}
+textarea{line-height:1.6;resize:vertical;display:block}
+input[type=checkbox]{width:20px;height:20px;accent-color:var(--acc);margin:0}
+.b{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 16px;border:1px solid var(--line);border-radius:10px;background:var(--card);font-weight:600;cursor:pointer}
+.b:hover{border-color:var(--mut)}.b.p{background:var(--acc);border-color:var(--acc);color:var(--on)}.b.d{color:var(--bad)}.b:disabled{opacity:.5;cursor:default}
+label.b:focus-within{outline:3px solid var(--acc)}
+label.b{position:relative}.vh{position:absolute;width:1px!important;height:1px;min-height:0!important;padding:0!important;overflow:hidden;clip-path:inset(50%)}
+.hint{font-size:14px;color:var(--mut)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+header{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:10px 20px;background:var(--butter)}
+header h1{margin-right:auto}
+#note{padding:10px 20px;background:var(--tint);color:var(--deep)}
+main{display:grid;grid-template-columns:340px minmax(0,1fr);max-width:1400px;margin:auto}
+#left{border-right:1px solid var(--line);padding:16px;display:flex;flex-direction:column;gap:10px;position:sticky;top:0;height:100vh;overflow:auto}
+#left .two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#list{display:flex;flex-direction:column;gap:2px}
+.it{display:flex;gap:12px;align-items:center;width:100%;padding:8px;border:0;border-radius:12px;background:none;text-align:left;cursor:pointer}
+.it:hover{background:var(--soft)}.it.on{background:var(--tint)}
+.it .th{width:52px;height:52px;flex:none;border-radius:10px;background:var(--butter);object-fit:cover;display:grid;place-items:center;font-weight:700;font-size:20px;color:var(--deep)}
+.it>span:last-child{flex:1}.it b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.it small{font-size:13px;color:var(--mut)}.it small i{font-style:normal;color:var(--deep);font-weight:600}
+.empty{padding:28px 12px;text-align:center;color:var(--mut)}
+form{padding:20px 28px 0;display:flex;flex-direction:column;gap:22px;max-width:960px;width:100%}
+.quick{background:var(--soft);border-radius:16px;padding:16px}
+.quick summary{font-weight:700;font-size:18px;cursor:pointer;min-height:32px}.quick[open] summary{margin-bottom:10px}
+.quick textarea{margin-bottom:10px}
+.f{display:flex;flex-direction:column;gap:5px}.f>span:not(.hint),.f>label{font-size:14px;font-weight:600}
+.g{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+#name{font-size:20px;font-weight:600}
+section{display:flex;flex-direction:column;gap:10px}
+.ing{display:grid;grid-template-columns:minmax(0,5fr) 84px 76px minmax(0,4fr) 44px 58px 44px;gap:6px;align-items:center;padding:3px 0}
+.ing.hd{font-size:13px;color:var(--mut);padding:0}.ing.hd span{padding-left:4px}
+.ing .fl{display:grid;place-items:center;min-height:44px;cursor:pointer}.ing .fl span{display:none}
+.ing output{font-size:14px;text-align:right;color:var(--mut);font-variant-numeric:tabular-nums}
+.ing .x{border:0;background:none;min-height:44px;cursor:pointer;color:var(--bad);font-size:22px;border-radius:10px}
+#photos{display:flex;gap:10px;flex-wrap:wrap}
+#photos div{position:relative;width:112px;height:112px}#photos img{width:100%;height:100%;object-fit:cover;border-radius:12px;background:var(--soft)}
+#photos button{position:absolute;top:4px;right:4px;width:44px;height:44px;border:0;border-radius:50%;background:var(--ink);color:var(--bg);font-size:20px;cursor:pointer}
+.ready{display:flex;gap:10px;align-items:center;min-height:44px;font-weight:600;cursor:pointer}
+.bar{position:sticky;bottom:0;display:flex;gap:8px;flex-wrap:wrap;align-items:center;padding:12px 0;background:var(--bg);border-top:1px solid var(--line)}
+.bar #state{margin-left:auto}
+#toast{position:fixed;left:50%;bottom:84px;transform:translateX(-50%);display:flex;gap:12px;align-items:center;width:max-content;max-width:calc(100vw - 32px);padding:10px 16px;border-radius:12px;background:var(--ink);color:var(--bg);z-index:9}
+#toast button{border:0;background:none;color:inherit;font-weight:700;text-decoration:underline;cursor:pointer;min-height:32px}
+dialog{border:0;border-radius:18px;padding:22px;width:min(460px,calc(100vw - 32px));background:var(--card);color:var(--ink)}
+dialog::backdrop{background:rgba(20,14,10,.5)}
+dialog p{margin:10px 0 18px;color:var(--mut)}dialog .row{justify-content:flex-end}
+#back{display:none}
+@media(max-width:860px){main{display:block}#left{position:static;height:auto;border:0}#right{display:none}body.ed #right{display:block}body.ed #left{display:none}body.ed #back{display:inline-flex}body.ed header h1{font-size:18px;margin:0 0 0 auto}body.ed header>:is(label,#exp,#new){display:none}form{padding:16px 16px 0}header{padding:10px 16px}}
+@media(max-width:640px){.g{grid-template-columns:1fr 1fr}.ing.hd{display:none}
+.ing{grid-template-columns:1fr 1fr 64px 44px;padding:10px 0;border-bottom:1px solid var(--line)}
+.ing [data-k=n]{grid-column:1/-1}.ing [data-k=a]{order:1}.ing [data-k=u]{order:2}.ing output{order:3}.ing .x{order:4}.ing [data-k=note]{order:5;grid-column:1/3}.ing .fl{order:6;grid-column:3/5;grid-auto-flow:column;gap:6px;font-size:14px}.ing .fl span{display:inline}
+.bar #state{width:100%;margin:0;order:-1}}
+</style>
+</head>
+<body>
+<header>
+  <button class="b" id="back" type="button">← Danh sách</button>
+  <h1>Kho công thức bánh</h1>
+  <label class="b">Nhập tệp<input class="vh" type="file" id="imp" accept=".json,application/json"></label>
+  <button class="b" id="exp" type="button">Xuất dữ liệu</button>
+  <button class="b p" id="new" type="button">+ Món mới</button>
+</header>
+<div id="note" role="status">Đang mở kho dữ liệu…</div>
+<main>
+  <aside id="left" aria-label="Danh sách công thức">
+    <input id="q" type="search" placeholder="Tìm tên hoặc nguyên liệu" aria-label="Tìm công thức">
+    <div class="two">
+      <select id="fcat" aria-label="Lọc loại bánh"></select>
+      <select id="fst" aria-label="Lọc trạng thái"><option value="">Tất cả</option><option value="draft">Nháp</option><option value="ready">Sẵn sàng</option></select>
+    </div>
+    <div class="row"><span class="hint" id="cnt" style="margin-right:auto"></span><select id="sort" aria-label="Sắp xếp" style="width:auto"><option value="new">Mới sửa</option><option value="az">A → Z</option></select></div>
+    <div id="list"></div>
+  </aside>
+  <div id="right">
+  <form id="form" novalidate autocomplete="off">
+    <h2 id="title">Món mới</h2>
+    <details class="quick" id="quick" open>
+      <summary>Nhập nhanh</summary>
+      <textarea id="raw" rows="6" aria-label="Dán công thức" placeholder="Dán cả công thức vào đây, ví dụ:&#10;Baguette&#10;500g bột mì&#10;350g nước lạnh&#10;Cách làm:&#10;1. Trộn bột và nước, nghỉ 30 phút"></textarea>
+      <div class="row">
+        <button class="b p" type="button" id="split">Tách vào các ô</button>
+        <button class="b" type="button" id="ai" hidden>Nhờ Claude tách</button>
+        <label class="b" id="shotl" hidden>Đọc từ ảnh chụp<input class="vh" type="file" id="shot" accept="image/*" multiple></label>
+        <button class="b" type="button" id="stop" hidden>Dừng</button>
+      </div>
+      <p class="hint" id="qh" role="status" style="margin-top:8px">Xem lại các ô bên dưới rồi mới lưu.</p>
+    </details>
+
+    <div class="f"><label for="name">Tên món</label><input id="name" maxlength="120" placeholder="Baguette"></div>
+    <div class="g">
+      <div class="f"><label for="category">Loại bánh</label><select id="category"></select></div>
+      <div class="f"><label for="difficulty">Độ khó</label><select id="difficulty"></select></div>
+      <div class="f"><label for="total_time">Tổng thời gian</label><input id="total_time" placeholder="4 giờ"></div>
+      <div class="f"><label for="oven_temp">Nhiệt độ lò (°C)</label><input id="oven_temp" inputmode="decimal" placeholder="240"></div>
+      <div class="f"><label for="yield_amount">Ra được</label><input id="yield_amount" inputmode="decimal" placeholder="2"></div>
+      <div class="f"><label for="yield_unit">Đơn vị</label><input id="yield_unit" placeholder="ổ"></div>
+      <div class="f"><label for="learned_on">Ngày học</label><input id="learned_on" type="date"></div>
+      <div class="f"><label for="source">Nguồn</label><input id="source" placeholder="Sách, lớp học, link"></div>
+    </div>
+
+    <section>
+      <h2>Nguyên liệu</h2>
+      <p class="hint">Bấm Enter để sang dòng mới. Tick “Bột” để tính Baker’s %. Gõ 70% ở ô lượng sẽ tự đổi ra gam theo tổng bột.</p>
+      <div><div class="ing hd" aria-hidden="true"><span>Tên</span><span>Lượng</span><span>Đơn vị</span><span>Ghi chú</span><span>Bột</span><span style="text-align:right">%</span><span></span></div><div id="ings"></div></div>
+      <div class="row"><button class="b" type="button" id="addi">+ Thêm dòng</button><button class="b" type="button" id="base">Điền khung bánh mì</button></div>
+    </section>
+
+    <div class="f"><label for="steps">Các bước</label><textarea id="steps" rows="8" placeholder="Mỗi dòng là một bước"></textarea><span class="hint">Mỗi dòng một bước. Bắt đầu bằng “## ” để làm tiêu đề nhóm, “! ” để làm lưu ý.</span></div>
+    <div class="f"><label for="tips">Mẹo và lưu ý</label><textarea id="tips" rows="3"></textarea></div>
+    <div class="f"><span>Ảnh</span><div id="photos"></div>
+      <div class="row"><label class="b" id="phl" hidden>+ Thêm ảnh<input class="vh" type="file" id="ph" accept="image/*" multiple></label><span class="hint" id="phh">Ảnh đầu tiên là ảnh bìa.</span></div></div>
+    <div class="f"><label for="video_url">Link video</label><input id="video_url" type="url" placeholder="https://youtu.be/…"></div>
+    <div><label class="ready"><input type="checkbox" id="ready">Sẵn sàng lên web</label><p class="hint" id="miss"></p></div>
+
+    <div class="bar">
+      <button class="b p" type="submit" id="save" disabled>Lưu</button>
+      <button class="b" type="button" id="savenew" disabled>Lưu và thêm món</button>
+      <button class="b" type="button" id="dup">Nhân bản</button>
+      <button class="b d" type="button" id="del">Xóa</button>
+      <span class="hint" id="state" role="status"></span>
+    </div>
+  </form>
+  </div>
+</main>
+<datalist id="dn"></datalist>
+<datalist id="du"><option>g<option>kg<option>ml<option>l<option>quả<option>cái<option>gói<option>tsp<option>tbsp<option>cup<option>nhúm</datalist>
+<div id="toast" role="status" hidden><span></span><button type="button" hidden></button></div>
+<dialog id="dlg" aria-labelledby="dt"><h2 id="dt"></h2><p id="dp"></p><div class="row" id="db"></div></dialog>
+
+<script src="parse.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
